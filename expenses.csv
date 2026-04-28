@@ -1,0 +1,4 @@
+UserID,Name,Amount,Category,Date,Necessity,Total_Budget,Remaining
+AN443,Ananya,60.0,tea,2026-02-14,Want,789.0,729.0
+AN443,Ananya,457.0,food,2026-03-14,Need,789.0,272.0
+AN443,Ananya,900.0,travel,2026-03-16,Need,789.0,-628.0

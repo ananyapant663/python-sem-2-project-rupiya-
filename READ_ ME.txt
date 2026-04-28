@@ -1,0 +1,227 @@
+# RUPIYA — Smart Expense Tracker System
+### *Ab Har Paisa Hissab Mein*
+
+> A Python-based command-line expense tracker built using Object-Oriented Programming.  
+> B.Tech CSE | Semester 2 | Python Programming | Ananya Pant | 590021797
+
+---
+
+## What is this project?
+
+RUPIYA is a terminal-based expense management system. It lets users register, log in securely, record daily expenses, 
+track their remaining budget, and analyse their spending using Pandas and NumPy — all stored in plain CSV and text files 
+with no database required.
+
+---
+
+## Project Structure
+
+```
+rupiya/
+│
+├── main.py           # Entry point — runs menus, creates objects
+├── user.py           # User class — login, register, forgot ID
+├── expense.py        # Expense class — all expense operations
+├── file_handler.py   # FileHandler class — all file read/write
+├── utils.py          # Utils class — validation, ID generation, lockout
+│
+├── users.txt         # Created automatically — stores registered users
+└── expenses.csv      # Created automatically — stores all expenses
+```
+
+---
+
+# How to Run
+
+**Step 1 — Make sure Python 3.10 or above is installed**
+```
+python --version
+```
+
+**Step 2 — Install required libraries**
+```
+pip install pandas numpy
+```
+
+**Step 3 — Run the program**
+```
+python main.py
+```
+
+That is it. `users.txt` and `expenses.csv` are created automatically on first run.
+
+---
+
+## Features
+
+| Feature | Description |
+|-----------------------|-----------------------------------------------------------------------|
+| Register              | Create account with name, security question, unique auto-generated ID |
+| Login                 | Secure login with name + ID matching                                  |
+| Lockout               | 3 wrong attempts triggers a 30-second lockout                         |
+| Forgot ID             | Recover ID by answering your security question                        |
+| Add Expense           | Record amount, category, date, need or want                           |
+| View Expenses         | Formatted table with totals                                           |
+| Summary               | Spending grouped by category, needs vs wants count                    |
+| Delete Expense        | Remove any expense by selecting its number                            |
+| Search                | Search by category keyword or exact date                              |
+| Expense Analysis      | Pandas DataFrame + NumPy array analysis                               |
+| Budget Tracking       | Remaining budget calculated after every expense                       |
+
+---
+
+#Structure
+
+```
+main.py
+  ├── creates  →  user_obj    = User()
+  └── creates  →  expense_obj = Expense(user_obj)
+                                    │
+                                    └── self.user = user_obj
+                                        (Expense holds User inside it)
+
+User object stores:
+    self.user_id  →  "AN583"
+    self.name     →  "Ananya"
+    self.budget   →  3000.0
+
+Utils and FileHandler:
+    No object created — called directly
+    Utils.validate_date()
+    FileHandler.read_expenses()
+```
+
+---
+
+## Class Summary
+
+### `Utils` — utils.py
+- No object needed (`@staticmethod` on everything)
+- `generate_user_id(name)` — makes ID like AN583
+- `validate_date(date)` — checks YYYY-MM-DD format
+- `validate_amount(amount)` — checks positive number
+- `lockout_countdown(seconds)` — prints countdown
+- Class variables: `MAX_ATTEMPTS`, `LOCKOUT_SECONDS`, `failed_attempts`, `lockout_until`
+
+### `FileHandler` — file_handler.py
+- No object needed (`@staticmethod` on everything)
+- `read_users()` — reads users.txt
+- `append_user(line)` — saves new user
+- `read_expenses()` — returns list of dicts from CSV
+- `read_expenses_pandas()` — returns pandas DataFrame
+- `append_expense(record)` — saves new expense row
+- `write_expenses(records)` — rewrites CSV (used after delete)
+- `get_total_spent(user_id)` — sums spending for one user
+
+### `User` — user.py
+- Object created: `user_obj = User()`
+- `__init__` sets `self.user_id`, `self.name`, `self.budget` to `None`
+- `register_user()` — collects details, generates ID, saves to file
+- `login_user()` — verifies credentials, stores data in `self`, returns `True`/`False`
+- `logout()` — resets `self` data back to `None`
+- `forgot_id()` — security question recovery
+
+### `Expense` — expense.py
+- Object created: `expense_obj = Expense(user_obj)`
+- `__init__` stores `self.user = user` (the User object)
+- All methods use `self.user.user_id`, `self.user.name`, `self.user.budget`
+- `add_expense()` — records new expense
+- `view_expense()` — formatted table display
+- `summary()` — category-wise totals
+- `delete_expense()` — removes selected row
+- `search_expense()` — filter by category or date
+- `expense_analysis()` — full Pandas + NumPy analysis
+
+---
+
+## Data Files
+
+**users.txt** — one line per user
+```
+AN583|Ananya|What is your pet name?|mochi
+DI187|Diya|What is your fav colour?|yellow
+```
+
+**expenses.csv** — one row per expense
+```
+UserID,Name,Amount,Category,Date,Necessity,Total_Budget,Remaining
+AN583,Ananya,250.0,food,2025-04-15,Need,3000.0,2750.0
+AN583,Ananya,500.0,travel,2025-04-16,Want,3000.0,2250.0
+```
+
+---
+
+## Technologies Used
+
+| Technology      |             Purpose                     |
+|-----------------|-----------------------------------------|
+
+| `csv` module    | Reading and writing CSV files           |
+| `os` module     | Checking if files exist                 |
+| `re` module     | Date format validation using regex      |
+| `random` module | Generating user IDs                     |
+| `time` module   | Login lockout timer                     |
+| `pandas`        | DataFrame analysis in expense_analysis()|
+| `numpy`         | Array operations in expense_analysis()  |
+
+------------------------------------------------------------------------
+
+## Sample Output
+
+```
+========================================
+   RUPIYA — EXPENSE TRACKER
+========================================
+
+1. Register
+2. Login
+3. Forgot ID
+4. Exit
+
+Enter choice: 2
+
+--- LOGIN ---
+Enter your name: Ananya
+Enter your User ID: AN583
+
+Welcome, Ananya!
+
+--- BUDGET SETUP ---
+Enter your total budget (e.g. 2000): 3000
+Budget set: 3000.0
+
+--- DASHBOARD (Ananya) ---
+1. Add Expense
+2. View Expenses
+3. Summary
+4. Delete Expense
+5. Search
+6. Expense Analysis
+7. Logout
+```
+
+---
+
+## Limitations
+
+- No GUI — runs in terminal only
+- Data stored locally — no cloud sync
+- Budget resets every login session
+
+---
+
+## Future Improvements
+
+- GUI using Tkinter
+- Database using SQLite or MySQL
+- Charts using Matplotlib
+- Export to PDF or Excel
+- Mobile version using Kivy
+
+---
+
+
+**Ananya Pant**  
+B.Tech CSE — Semester 2  
+Enrollment No.: 590021797  
+Subject: Python Programming  
